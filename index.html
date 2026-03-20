@@ -483,6 +483,7 @@ const graphContainer = document.getElementById('graph-container');
 // ═══════════════════════════════════════════════════
 
 function tokenize(input) {
+  input = input.replace(/θ/g, 'x');
   const tokens = [];
   let i = 0;
   while (i < input.length) {
@@ -1806,6 +1807,14 @@ function createExprRow(expr) {
     saveHistory();
   });
   input.addEventListener('keydown', e => {
+    if (e.key === 'x' || e.key === 'X') {
+      e.preventDefault();
+      const s = input.selectionStart, ed = input.selectionEnd;
+      input.value = input.value.slice(0, s) + 'θ' + input.value.slice(ed);
+      input.selectionStart = input.selectionEnd = s + 1;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       // Commit sliders before adding new row
@@ -2255,8 +2264,8 @@ function newGraph() {
   state.view = { cx: 0, cy: 0, scale: 60 };
   state.settings = { polarGrid: true, axes: true, angleLabels: true, radiusLabels: true, angleUnit: 'rad', thetaRange: '4pi' };
   state.history = []; state.historyIdx = -1;
-  addExpression('r = 2 + 3sin(x)', false);
-  addExpression('r = 4cos(2x)', false);
+  addExpression('r = 2 + 3sin(θ)', false);
+  addExpression('r = 4cos(2θ)', false);
   renderUI();
   markDirty();
   saveHistory();
@@ -2722,8 +2731,8 @@ function init() {
   window.addEventListener('resize', () => { setupCanvas(); });
 
   // Default expressions
-  addExpression('r = 2 + 3sin(x)', false);
-  addExpression('r = 4cos(2x)', false);
+  addExpression('r = 2 + 3sin(θ)', false);
+  addExpression('r = 4cos(2θ)', false);
   renderUI();
   saveHistory();
 
